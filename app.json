@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "expense-tracker-mobile",
+    "name": "Expense Tracker",
     "slug": "expense-tracker-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
