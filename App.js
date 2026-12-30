@@ -11,18 +11,8 @@ import TransactionsScreen from "./src/screens/TransactionsScreen"
 
 const NAV_TABS = [
   { id: "dashboard", label: "Dashboard", icon: "grid-outline", activeIcon: "grid" },
-  {
-    id: "transactions",
-    label: "Transactions",
-    icon: "receipt-outline",
-    activeIcon: "receipt",
-  },
-  {
-    id: "analytics",
-    label: "Analytics",
-    icon: "bar-chart-outline",
-    activeIcon: "bar-chart",
-  },
+  { id: "transactions", label: "Transactions", icon: "receipt-outline", activeIcon: "receipt" },
+  { id: "analytics", label: "Analytics", icon: "bar-chart-outline", activeIcon: "bar-chart" },
 ]
 
 function MainShell() {
