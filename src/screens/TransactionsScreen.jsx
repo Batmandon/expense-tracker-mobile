@@ -406,20 +406,27 @@ export default function TransactionsScreen() {
           </Text>
         </View>
 
-        <TextInput
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder="Search by title or category"
-          placeholderTextColor={colors.textMuted}
-          style={[
-            styles.input,
-            {
-              color: colors.text,
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-            },
-          ]}
-        />  
+        <View style={[styles.searchRow , { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <TextInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search by title or category"
+            placeholderTextColor={colors.textMuted}
+            style={[
+              { flex: 1, fontSize: 14 },
+              {
+                color: colors.text,
+              },
+            ]}
+          />
+
+          {Boolean(searchQuery) && (
+            <Pressable onPress={() => setSearchQuery("")}
+              accessibilityLabel="Clear search">
+              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+            </Pressable>
+          )}
+        </View>
 
         {filteredTransactions.length === 0 ? (
           <View
@@ -752,4 +759,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   deleteConfirmText: { color: "#ffffff", fontSize: 14, fontWeight: "700" },
+
+  searchRow: {
+    flexDirection: "row", alignItems: "center", 
+    height: 44, borderWidth: 1, 
+    borderRadius: 10, paddingHorizontal: 12, gap: 8
+  },
 })
