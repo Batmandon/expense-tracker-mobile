@@ -20,6 +20,12 @@ import {
   isValidDateString,
 } from "../utils/analyticsUtils"
 
+const filterOptions = [
+  { id: "all", label: "All" },
+  { id: "income", label: "Income" },
+  { id: "expense", label: "Expense" },
+]
+
 export default function TransactionsScreen() {
   const { colors } = useTheme()
   const { transactions, saveTransaction, deleteTransaction } =
@@ -35,6 +41,7 @@ export default function TransactionsScreen() {
   const [formError, setFormError] = useState("")
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [searchQuery, setSearchQuery] = useState("")
+  const [filterType, setFilterType] = useState("all")
 
   const isEditing = editingId !== null
   const categoryOptions = CATEGORY_SUGGESTIONS[type]
@@ -42,6 +49,7 @@ export default function TransactionsScreen() {
   const orderedTransactions = [...transactions].reverse()
 
   const filteredTransactions = orderedTransactions.filter((transaction) => {
+    if (filterType !== "all" && transaction.type !== filterType) return false
     if (!normalizedSearchQuery) return true
     const titleMatch = transaction.title.toLowerCase().includes(normalizedSearchQuery)
     const categoryMatch = transaction.category.toLowerCase().includes(normalizedSearchQuery)
@@ -406,7 +414,8 @@ export default function TransactionsScreen() {
           </Text>
         </View>
 
-        <View style={[styles.searchRow , { borderColor: colors.border, backgroundColor: colors.surface }]}>
+        <View style={[styles.searchRow, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -428,6 +437,32 @@ export default function TransactionsScreen() {
           )}
         </View>
 
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {filterOptions.map((option) => {
+            const isSelected = filterType === option.id
+            return (
+              <Pressable
+                key={option.id}
+                onPress={() => setFilterType(option.id)}
+                style={[
+                  styles.chip,
+                  { backgroundColor: isSelected ? colors.primary : colors.surfaceMuted },
+                  { borderColor: isSelected ? colors.primary : colors.border },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.chipText,
+                    { color: isSelected ? colors.primaryText : colors.textMuted },
+                  ]}
+                >
+                  {option.label}
+                </Text>
+              </Pressable>
+            )
+          })}
+        </View>
+
         {filteredTransactions.length === 0 ? (
           <View
             style={[
@@ -436,7 +471,11 @@ export default function TransactionsScreen() {
             ]}
           >
             <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-              {normalizedSearchQuery ? `No transactions found for "${normalizedSearchQuery}".` : "No transactions yet. Add your first income or expense above."}
+              {normalizedSearchQuery
+                ? `No transactions found for "${normalizedSearchQuery}".`
+                : filterType !== "all"
+                  ? `No ${filterType} transactions found.`
+                  : "No transactions yet. Add your first income or expense above."}
             </Text>
           </View>
         ) : (
@@ -761,8 +800,8 @@ const styles = StyleSheet.create({
   deleteConfirmText: { color: "#ffffff", fontSize: 14, fontWeight: "700" },
 
   searchRow: {
-    flexDirection: "row", alignItems: "center", 
-    height: 44, borderWidth: 1, 
+    flexDirection: "row", alignItems: "center",
+    height: 44, borderWidth: 1,
     borderRadius: 10, paddingHorizontal: 12, gap: 8
   },
 })
