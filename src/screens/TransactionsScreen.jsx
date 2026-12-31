@@ -34,10 +34,19 @@ export default function TransactionsScreen() {
   const [date, setDate] = useState(() => getTodayDate())
   const [formError, setFormError] = useState("")
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [searchQuery, setSearchQuery] = useState("")
 
   const isEditing = editingId !== null
   const categoryOptions = CATEGORY_SUGGESTIONS[type]
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase()
   const orderedTransactions = [...transactions].reverse()
+
+  const filteredTransactions = orderedTransactions.filter((transaction) => {
+    if (!normalizedSearchQuery) return true
+    const titleMatch = transaction.title.toLowerCase().includes(normalizedSearchQuery)
+    const categoryMatch = transaction.category.toLowerCase().includes(normalizedSearchQuery)
+    return titleMatch || categoryMatch
+  })
 
   function resetForm() {
     setEditingId(null)
@@ -392,12 +401,27 @@ export default function TransactionsScreen() {
             All Transactions
           </Text>
           <Text style={[styles.countText, { color: colors.textMuted }]}>
-            {transactions.length}{" "}
-            {transactions.length === 1 ? "entry" : "entries"}
+            {filteredTransactions.length}{" "}
+            {filteredTransactions.length === 1 ? "entry" : "entries"}
           </Text>
         </View>
 
-        {orderedTransactions.length === 0 ? (
+        <TextInput
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Search by title or category"
+          placeholderTextColor={colors.textMuted}
+          style={[
+            styles.input,
+            {
+              color: colors.text,
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            },
+          ]}
+        />  
+
+        {filteredTransactions.length === 0 ? (
           <View
             style={[
               styles.card,
@@ -405,11 +429,11 @@ export default function TransactionsScreen() {
             ]}
           >
             <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-              No transactions yet. Add your first income or expense above.
+              {normalizedSearchQuery ? `No transactions found for "${normalizedSearchQuery}".` : "No transactions yet. Add your first income or expense above."}
             </Text>
           </View>
         ) : (
-          orderedTransactions.map((transaction) => {
+          filteredTransactions.map((transaction) => {
             const isIncome = transaction.type === "income"
             const isBeingEdited = editingId === transaction.id
             return (
